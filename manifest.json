@@ -1,0 +1,15 @@
+{
+  "name": "Estimator Pro",
+  "short_name": "Estimator",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#2563eb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3239/3239147.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

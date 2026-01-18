@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Job Estimator</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: -apple-system, system-ui, sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            padding: 20px; 
+            color: var(--text); 
+        }
+
+        .container { max-width: 450px; margin: auto; }
+        
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+        .header p { margin: 5px 0 0; font-size: 0.9rem; color: #64748b; }
+
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+            margin-bottom: 20px;
+        }
+
+        .input-group { margin-bottom: 18px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: #475569; }
+        
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            font-size: 1rem; 
+            background: #f8fafc;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: var(--primary); outline: none; background: white; }
+
+        .btn-calc { 
+            width: 100%; 
+            padding: 18px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        #report { 
+            display: none; 
+            margin-top: 25px; 
+            padding: 20px; 
+            background: #1e293b; 
+            color: white; 
+            border-radius: 15px; 
+            animation: slideUp 0.3s ease;
+        }
+
+        .report-header { border-bottom: 1px solid #334155; padding-bottom: 10px; margin-bottom: 15px; }
+        .report-line { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+        .total-line { font-size: 1.3rem; font-weight: bold; color: #38bdf8; border-top: 1px solid #334155; padding-top: 10px; margin-top: 10px; }
+
+        .btn-print { 
+            width: 100%; 
+            padding: 12px; 
+            background: #0ea5e9; 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            margin-top: 20px; 
+            font-weight: 600; 
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media print {
+            .no-print { display: none !important; }
+            #report { display: block !important; background: white; color: black; border: 1px solid #eee; margin: 0; padding: 0; }
+            .total-line { color: black; border-color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header no-print">
+        <h1>Estimator Pro</h1>
+        <p>Labor & Machine Costing</p>
+    </div>
+
+    <div class="card no-print">
+        <div class="input-group">
+            <label>Labor Rate ($/hr)</label>
+            <input type="number" id="l_rate" inputmode="decimal" placeholder="0.00">
+        </div>
+        <div class="input-group">
+            <label>Machine Rate ($/hr)</label>
+            <input type="number" id="m_rate" inputmode="decimal" placeholder="0.00">
+        </div>
+        <div class="input-group">
+            <label>Estimated Hours</label>
+            <input type="number" id="hrs" inputmode="decimal" placeholder="0">
+        </div>
+        <button class="btn-calc" onclick="calculate()">Generate Estimate</button>
+    </div>
+
+    <div id="report">
+        <div class="report-header">
+            <h2 style="margin:0; font-size:1.2rem;">Project Estimate</h2>
+        </div>
+        <div class="report-line"><span>Labor ($/hr):</span> <span id="r_lrate"></span></div>
+        <div class="report-line"><span>Machine ($/hr):</span> <span id="r_mrate"></span></div>
+        <div class="report-line"><span>Total Hours:</span> <span id="r_hrs"></span></div>
+        <div class="report-line total-line"><span>Total Estimate:</span> <span id="r_total"></span></div>
+        
+        <button class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const labor = parseFloat(document.getElementById('l_rate').value) || 0;
+        const mach = parseFloat(document.getElementById('m_rate').value) || 0;
+        const hrs = parseFloat(document.getElementById('hrs').value) || 0;
+        
+        const total = (labor + mach) * hrs;
+
+        // Populate Report
+        document.getElementById('r_lrate').textContent = '$' + labor.toFixed(2);
+        document.getElementById('r_mrate').textContent = '$' + mach.toFixed(2);
+        document.getElementById('r_hrs').textContent = hrs;
+        document.getElementById('r_total').textContent = '$' + total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        // Show Report
+        document.getElementById('report').style.display = 'block';
+        
+        // Auto-scroll to report
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
